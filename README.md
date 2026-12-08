@@ -27,7 +27,7 @@ Suppose we already have two independently automated capabilities:
 
 These agents may be implemented in-house, integrated into an agentic software delivery platform, or delegated to external services. The particular model, framework or provider is not central to the problem.
 
-The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([example from Anthropic](#91-how-the-claude-code-team-does-code-review)) or a review that produces no findings.
+The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([E01 — example from Anthropic](#e01-review-iteration-cap)) or a review that produces no findings.
 
 ```mermaid
 flowchart TD
@@ -173,35 +173,93 @@ Whether classification can be delegated, whether orchestration should be automat
 
 ## 9. External evidence and references
 
-These are first-party engineering reports, not peer-reviewed studies. Their observations are relevant to the seed reasoning but do not independently establish that a particular workflow is suitable for every team.
+Each evidence block has a stable identifier, a source link, a verbatim excerpt and an interpretation of its relevance to the investigation. The current sources are first-party engineering reports rather than peer-reviewed studies; they do not independently establish that a workflow is suitable for every team.
 
-### 9.1. How the Claude Code team does code review
+### E01 Review iteration cap
 
-Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026. [Original article](https://claude.dev/blog/solving-code-review-at-anthropic/).
+**Source:** [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/) — Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026.
 
-- In *How we make the reviewer better*, the authors report a CLI pull request that underwent more than 50 review–fix rounds before its author intervened. Approximately 59% of the flagged code had existed at the first review. Their convergence measures include asking the author to reconsider after three rounds, narrowing subsequent reviews to the diff and suppressing duplicate findings.
+**Original passage:** [How we make the reviewer better](https://claude.dev/blog/solving-code-review-at-anthropic/#:~:text=A%20round%20cap.%20After%20three%20rounds%2C%20the%20reviewer%20asks%20the%20author%20to%20step%20back%20and%20reconsider%20the%20approach.)
 
-  > A round cap. After three rounds, the reviewer asks the author to step back and reconsider the approach.
+> A round cap. After three rounds, the reviewer asks the author to step back and reconsider the approach.
 
-  — [How we make the reviewer better](https://claude.dev/blog/solving-code-review-at-anthropic/#:~:text=A%20round%20cap.%20After%20three%20rounds%2C%20the%20reviewer%20asks%20the%20author%20to%20step%20back%20and%20reconsider%20the%20approach.). This is a threshold for author reconsideration, not evidence of a mandatory hard stop or a configurable parameter.
+**Context:** The authors describe a CLI pull request that exceeded 50 review–fix rounds before its author intervened. Roughly 59% of the flagged code was already present during the initial review. They also narrowed later reviews to the diff and removed repeated findings.
 
-- In *Layer by layer*, they describe independent agents voting on finding validity, distinguishing pre-existing issues and requiring findings to be addressed or closed with a reason. Human approval requirements vary by risk.
-- In *Where humans stay in the loop*, they retain human responsibility for scope, direction and high-risk decisions.
+**Relevance to our investigation:** Section 1: a concrete example of a round-based convergence control. Section 7.4: an iteration threshold can prompt intervention, but this source does not establish a configurable parameter or a mandatory hard stop.
 
-**Relevance:** This provides a practical example of convergence problems and differentiated human oversight. It also challenges the assumption that every finding necessarily requires manual classification: some low-risk changes can proceed under automated controls. Their risk and severity labels are not equivalent to our three dispositions.
+### E02 Automated finding validation
 
-### 9.2. How the Claude Code team thinks about verification
+**Source:** [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/) — Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026.
 
-Addy Osmani — November 16, 2026. [Original article](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/).
+**Original passage:** [Layer by layer — AI review on every pull request](https://claude.dev/blog/solving-code-review-at-anthropic/#:~:text=votes%20on%20each%20finding)
 
-- The author emphasizes exercising the actual application and using end-to-end, property-based and differential testing to gather evidence.
-- Under *Failing tests require human attention*, persistent check failures after three rounds trigger human intervention.
-- Verification rules are protected from the proposed changes; evaluations distinguish raw findings, verified findings and final review results.
-- Under *Test your checks on what actually matters*, the article distinguishes whether a finding is valid from how important addressing it is.
+> votes on each finding
 
-**Relevance:** Runtime evidence and independent checks can help a classification agent, but verifying a defect does not necessarily determine whether fixing it belongs in the current work item. Test-repair loops and review–rework loops must also be evaluated separately.
+**Context:** Independent agents verify reported defects before publication. The system identifies issues that predate the PR and requires each posted finding to be fixed or closed with an explanation.
 
-These sources motivate further investigation of Sections 4, 6 and 7, especially classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
+**Relevance to our investigation:** Sections 2 and 7.1: an existing implementation of automated validity screening. It does not establish that a verified defect belongs in the current work item; the article's severity labels are not equivalent to our three dispositions.
+
+### E03 Human authority and risk
+
+**Source:** [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/) — Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026.
+
+**Original passage:** [Where humans stay in the loop](https://claude.dev/blog/solving-code-review-at-anthropic/#:~:text=taste%20and%20scope)
+
+> taste and scope
+
+**Context:** The team retains human control over direction, risky code and architecture. Approval requirements vary with risk; certain low-risk changes can proceed after automated checks without human approval.
+
+**Relevance to our investigation:** Sections 4, 5 and 7.4: evidence for risk-sensitive delegation and retained decision authority. It also challenges any assumption that every individual finding necessarily requires manual classification.
+
+### E04 Runtime verification
+
+**Source:** [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) — Addy Osmani — November 16, 2026.
+
+**Original passage:** [Verification means running the change](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/#:~:text=run%20the%20service%20locally)
+
+> run the service locally
+
+**Context:** The article recommends exercising real applications alongside end-to-end, property-based and differential testing.
+
+**Relevance to our investigation:** Sections 3, 4 and 7.1: a classification agent can gather execution evidence. Observed behavior alone does not establish intended behavior or the scope of a justified change.
+
+### E05 Verification escalation after three rounds
+
+**Source:** [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) — Addy Osmani — November 16, 2026.
+
+**Original passage:** [Failing tests require human attention](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/#:~:text=after%20three%20rounds%2C%20Claude%20stops%20and%20brings%20in%20a%20human)
+
+> after three rounds, Claude stops and brings in a human
+
+**Context:** The threshold applies when an automated check continues to fail despite repair attempts.
+
+**Relevance to our investigation:** Sections 6 and 7.4: an actual stop-and-escalate policy, distinct from E01's reconsideration threshold. This is a test-repair loop, not evidence that the code review–rework loop has the same exit condition.
+
+### E06 Independent verification rules
+
+**Source:** [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) — Addy Osmani — November 16, 2026.
+
+**Original passage:** [Changes can't modify their own checks](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/#:~:text=modify%20their%20own%20checks)
+
+> modify their own checks
+
+**Context:** Review criteria are read from a protected branch rather than the proposed changes. The team evaluates raw findings, verified findings and final review results separately.
+
+**Relevance to our investigation:** Sections 6 and 7.1: independent criteria and stage-level evaluation can improve the reliability of automated classification and verification, without resolving scope by themselves.
+
+### E07 Validity versus importance
+
+**Source:** [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) — Addy Osmani — November 16, 2026.
+
+**Original passage:** [Test your checks on what actually matters](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/#:~:text=a%20must-fix%2C%20a%20should-fix%2C%20or%20a%20nit)
+
+> a must-fix, a should-fix, or a nit
+
+**Context:** The author distinguishes whether an issue is valid from the priority of addressing it, and describes the separate treatment of pre-existing defects.
+
+**Relevance to our investigation:** Sections 2 and 7.1: directly relevant to the distinction between a genuine finding and a justified action. Importance and work-item scope are related but different; this is not a validation of our exact three-way classification.
+
+These sources motivate further investigation of classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
 
 ---
 
