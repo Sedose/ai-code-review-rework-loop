@@ -1,0 +1,165 @@
+# A Finding Is Not a Command
+
+Why a fully automatic AI code review and pull request rework loop might be the wrong direction
+
+**Phase 1 — Seed reasoning and open questions**
+
+This document is a working technical investigation, not a finished article or a literature review. It starts from practical observations about AI-assisted software development and explores what changes when two independently useful agents are coupled into an autonomous feedback loop.
+
+## Table of contents
+
+1. [Problem statement](#1-problem-statement)
+2. [Classification of code review findings](#2-classification-of-code-review-findings)
+3. [The developer workflow today](#3-the-developer-workflow-today)
+4. [Evidence, context and escalation](#4-evidence-context-and-escalation)
+5. [The human-governed review–rework loop](#5-the-human-governed-reviewrework-loop)
+6. [What changes in a fully automatic loop?](#6-what-changes-in-a-fully-automatic-loop)
+7. [Open investigation branches](#7-open-investigation-branches)
+8. [Working thesis](#8-working-thesis)
+
+## 1. Problem statement
+
+Suppose we already have two independently automated capabilities:
+
+- A code review agent that examines a pull request, identifies potential issues and publishes findings as pull request comments.
+- A pull request rework agent that receives findings, implements changes and pushes commits.
+
+These agents may be implemented in-house, integrated into an agentic software delivery platform, or delegated to external services. The particular model, framework or provider is not central to the problem.
+
+The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit or a review that produces no findings.
+
+The question is not whether code review or rework can be automated independently. Both are useful capabilities. The question is what problems emerge when their outputs and inputs are connected directly, without human classification of findings.
+
+## 2. Classification of code review findings
+
+Based on practical observations of AI-assisted code review, a finding can have three principal dispositions:
+
+| Classification | Meaning | Action |
+| --- | --- | --- |
+| True positive — fix now | A real issue that belongs within the scope of the current work item. | Fix in the current pull request. |
+| True positive — fix later | A real issue whose resolution belongs outside the current work item. A separate ticket may already exist or need to be created. | Defer to a separate work item. |
+| False positive — do not fix | The reported issue is not valid in the relevant context, for example because the assumed scenario cannot occur. | Dismiss the finding. |
+
+A model may produce a false positive because the context it used was incomplete, stale, irrelevant or incorrectly interpreted. Even a valid finding does not necessarily authorize a change within the current pull request.
+
+At the time it is raised, an AI code review finding is a potential issue. Its disposition is not yet established.
+
+**A finding is not a command. It requires classification before action.**
+
+These three categories describe decided dispositions, not the entire lifecycle of a finding. A finding may remain unclassified while evidence is collected or a decision is escalated.
+
+## 3. The developer workflow today
+
+As a developer, I implement a work item, run the services locally, execute API tests using tools such as Bruno or Postman, and debug the application when necessary. In a complex flow, inspecting runtime behavior and variable values can provide confidence about how the implementation actually behaves.
+
+These activities may be performed manually or with agent assistance. An agent could also help capture runtime evidence by instrumenting or debugging a particular execution path.
+
+After implementation, or in parallel with validation, I run an AI code review. The reviewer may receive runtime evidence and retrieve source code, API specifications, internal documentation and documentation for external systems.
+
+The reviewer produces findings or reports none. I investigate and classify the findings before deciding which ones to pass to the rework agent. After approved changes are implemented, I may review the resulting source code again and repeat the process as appropriate.
+
+The number of iterations is a decision driven by the work, not necessarily a fixed constant.
+
+## 4. Evidence, context and escalation
+
+The information available to a reviewer may include:
+
+- Source code and the changes introduced by the pull request.
+- Runtime evidence, execution traces, logs, API responses and test results.
+- API specifications and internal or external documentation.
+- Work item descriptions, acceptance criteria and related tickets.
+- Business requirements and previous engineering decisions.
+
+Documentation can be stale. For example, a third-party API may behave differently in practice from what its documentation describes. Runtime observations can expose such discrepancies, although they do not by themselves prove that all execution paths behave identically or that the observed behavior is intended.
+
+Some context also resides with people rather than in systems accessible to an agent.
+
+For many findings, a developer can establish the appropriate disposition independently. For others, the specification, code, runtime evidence and available context are insufficient to determine what the system should do or what belongs in the current work item.
+
+The developer may need to escalate to a team lead, technical lead, architect, business analyst or other engineer. In some cases, the decision may ultimately require input from the client.
+
+The problem can therefore involve both missing evidence and unresolved decisions about intended behavior or scope.
+
+## 5. The human-governed review–rework loop
+
+The existing workflow is already partially automated:
+
+1. The code review agent examines the current pull request and publishes findings.
+2. The developer investigates and classifies those findings using the available evidence, business context and scope.
+3. Unclear findings are escalated to the appropriate people.
+4. Only findings classified as fix now are passed to the rework agent. Deferred findings and false positives do not trigger changes in the current pull request.
+5. The rework agent implements approved changes and updates the source code.
+6. The updated code can be reviewed again, with the new findings undergoing the same classification process.
+
+The human currently performs two distinguishable responsibilities:
+
+- **Orchestration:** coordinating agents, transferring approved findings, initiating subsequent reviews and deciding when to stop.
+- **Classification and decision authority:** determining whether a finding is valid, belongs in scope and should lead to a change, or escalating that decision.
+
+The human is not necessarily implementing every fix. The central responsibility is governing which changes the agents are allowed to make.
+
+## 6. What changes in a fully automatic loop?
+
+In the proposed fully automatic workflow:
+
+1. The reviewer publishes findings.
+2. The rework agent consumes those findings and modifies the source code.
+3. The reviewer examines the modified code, and the loop repeats.
+
+If there is no reliable classification and authorization step between review and rework, an unclassified finding becomes an action.
+
+A false positive can trigger an unnecessary or incorrect change. A true positive that belongs to a separate work item can expand the scope of the current pull request. Changes based on an incorrect interpretation of intended behavior can introduce business functionality regressions. Repeated iterations may compound unnecessary changes and generate additional review work.
+
+A more capable model, richer context and additional runtime evidence may help, but the concern is not limited to model accuracy. A valid finding and a justified change within the current scope are different things.
+
+A loop that stops after a fixed number of iterations or when no more findings are reported does not, by that fact alone, establish that its changes were justified.
+
+If classification or scope is unclear, my initial position is that the loop should stop and ask for a decision rather than automatically modify the code.
+
+## 7. Open investigation branches
+
+The following questions derive from the seed reasoning. They are not established conclusions and have not yet been evaluated against research literature.
+
+### 7.1. Can a dedicated finding classification agent replace human classification?
+
+Rather than connecting the reviewer directly to the rework agent, could a dedicated classification agent evaluate findings?
+
+Consider an agent with broad access to source code, runtime evidence, logs, relevant data, documentation and work item context. Investigate whether it could reliably determine validity and scope, recognize contradictory or insufficient evidence, and escalate unresolved cases.
+
+Access to sensitive runtime or production data would itself require investigation of authorization, minimization, security and retention constraints. Zero data retention is one possible consideration, not a substitute for those controls.
+
+Distinguish evidence retrieval from the authority to resolve ambiguity or make a business decision that has not yet been made.
+
+### 7.2. Can orchestration be automated independently of classification?
+
+The human's role as orchestrator is not necessarily inseparable from the role of classifier.
+
+Could an automated orchestrator manage review and rework iterations, present findings for human decisions, forward only approved findings, track deferred or dismissed findings and pause when escalation is required?
+
+Should orchestration be automated, and under what conditions? This is distinct from whether classification itself can be automated.
+
+### 7.3. What is the incremental benefit of automated orchestration?
+
+If the loop still requires human classification on each iteration, what benefit does automating the loop provide beyond the already automated review and rework capabilities?
+
+Compare the existing human-governed workflow with automated orchestration that retains human decision authority. Possible dimensions of comparison include developer effort, cognitive load, elapsed time, context switching, quality of decisions and the cost of unnecessary changes.
+
+The answer should not be assumed in either direction. Automation might reduce coordination overhead, or the remaining classification work and added orchestration complexity might limit its value.
+
+### 7.4. Under what conditions could a fully autonomous loop be justified?
+
+Investigate when a finding can be classified and acted upon without additional human involvement, how scope and authority can be represented, and when the system must abstain or escalate.
+
+Iteration limits, convergence, stopping conditions and verification of changes are related but separate design questions. They will be investigated without treating them as substitutes for classification.
+
+## 8. Working thesis
+
+The problem with a fully automatic review–rework loop is not simply that an AI reviewer may make mistakes. It is that directly coupling the two agents can turn a potential issue into a source code modification without first establishing the validity, scope and authorization of that change.
+
+We can automate review and the implementation of approved fixes without necessarily automating the decisions that connect them.
+
+Whether classification can be delegated, whether orchestration should be automated, and whether the resulting loop delivers measurable incremental value remain open questions.
+
+---
+
+Phase 1 consolidates the original reasoning. Subsequent phases will investigate evidence and counterarguments, revise the thesis where warranted, and prepare a publication. No external research or private project examples are included in this draft.
