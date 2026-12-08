@@ -28,6 +28,16 @@ These agents may be implemented in-house, integrated into an agentic software de
 
 The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit or a review that produces no findings.
 
+```mermaid
+flowchart TD
+    PR[Pull request] --> Review[AI code review agent]
+    Review --> Exit{Exit condition met?}
+    Exit -->|Yes| Stop([Stop])
+    Exit -->|No| Findings[Unclassified review findings]
+    Findings -->|Direct input without human classification| Rework[AI pull request rework agent]
+    Rework -->|Push commits| PR
+```
+
 The question is not whether code review or rework can be automated independently. Both are useful capabilities. The question is what problems emerge when their outputs and inputs are connected directly, without human classification of findings.
 
 ## 2. Classification of code review findings
