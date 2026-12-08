@@ -43,7 +43,7 @@ The question is not whether code review or rework can be automated independently
 
 ## 2. Classification of code review findings
 
-Based on practical observations of AI-assisted code review, a finding can have three principal dispositions:
+Based on practical observations of AI-assisted code review, a finding can be classified into one of three categories:
 
 | Classification | Meaning | Action |
 | --- | --- | --- |
@@ -53,11 +53,11 @@ Based on practical observations of AI-assisted code review, a finding can have t
 
 A model may produce a false positive because the context it used was incomplete, stale, irrelevant or incorrectly interpreted. Even a valid finding does not necessarily authorize a change within the current pull request.
 
-At the time it is raised, an AI code review finding is a potential issue. Its disposition is not yet established.
+When an AI code review agent reports a finding, it identifies a potential issue. We still need to determine whether the issue is real and, if so, whether it should be fixed in the current pull request.
 
 **A finding is not a command. It requires classification before action.**
 
-These three categories describe decided dispositions, not the entire lifecycle of a finding. A finding may remain unclassified while evidence is collected or a decision is escalated.
+If there is not enough information to classify a finding, it remains unclassified while more evidence is collected or a decision is requested from the appropriate person.
 
 ## 3. The developer workflow today
 
