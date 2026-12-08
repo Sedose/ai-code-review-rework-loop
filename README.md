@@ -183,9 +183,9 @@ Each evidence block has a stable identifier, a source link, a verbatim excerpt a
 
 > A round cap. After three rounds, the reviewer asks the author to step back and reconsider the approach.
 
-**Context:** The authors describe a CLI pull request that exceeded 50 review–fix rounds before its author intervened. Roughly 59% of the flagged code was already present during the initial review. They also narrowed later reviews to the diff and removed repeated findings.
+**Context:** One pull request went through more than 50 rounds of AI code review and rework before a human stopped the loop. When the team investigated, they found that about 59% of the code flagged by the reviewer was already present when the first review ran. In other words, the reviewer kept finding issues in code it could have examined earlier, not just in code changed by the rework agent. The team now asks the author to reconsider the approach after three rounds. After the first few reviews, it also limits further reviews to the diff and avoids reporting the same finding again.
 
-**Relevance to our investigation:** Section 1: a concrete example of a round-based convergence control. Section 7.4: an iteration threshold can prompt intervention, but this source does not establish a configurable parameter or a mandatory hard stop.
+**Relevance to our investigation:** This is a real example of a review–rework loop that continued for too many iterations. It explains why we need to consider when to stop the loop or ask a human to intervene. Anthropic's three-round rule asks the author to reconsider the approach; the article does not say that the loop automatically stops after three rounds or that the limit is configurable.
 
 ### E02 Automated finding validation
 
