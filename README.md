@@ -27,7 +27,7 @@ Suppose we already have two independently automated capabilities:
 
 These agents may be implemented in-house, integrated into an agentic software delivery platform, or delegated to external services. The particular model, framework or provider is not central to the problem.
 
-The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([E01 — example from Anthropic](#e01-review-iteration-cap)) or a review that produces no findings.
+The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([E01 — Anthropic](#e01-review-iteration-cap), [E08 — Google ADK](#e08-google-adk-fix-loop-iteration-limit), [E09 — academic study](#e09-academic-study-code-repair-iteration-limit)) or a review that produces no findings.
 
 ```mermaid
 flowchart TD
@@ -173,7 +173,7 @@ Whether classification can be delegated, whether orchestration should be automat
 
 ## 9. External evidence and references
 
-Each evidence block has a stable identifier, a source link, a verbatim excerpt and an interpretation of its relevance to the investigation. The current sources are first-party engineering reports rather than peer-reviewed studies; they do not independently establish that a workflow is suitable for every team.
+Each evidence block has a stable identifier, a source link and a verbatim excerpt, with optional context and interpretation. Sources include engineering reports, technical tutorials and published academic research.
 
 ### E01 Review iteration cap
 
@@ -254,6 +254,22 @@ Each evidence block has a stable identifier, a source link, a verbatim excerpt a
 **Context:** The author distinguishes whether an issue is valid from the priority of addressing it, and describes the separate treatment of pre-existing defects.
 
 **Relevance to our investigation:** Sections 2 and 7.1: directly relevant to the distinction between a genuine finding and a justified action. Importance and work-item scope are related but different; this is not a validation of our exact three-way classification.
+
+### E08 Google ADK fix loop iteration limit
+
+**Source:** [Building a Production AI Code Review Assistant with Google ADK](https://codelabs.developers.google.com/adk-code-reviewer-assistant/instructions?hl=en) — Google Codelabs (technical tutorial).
+
+**Original passage:** [Module 6 — Max Iterations Exit](https://codelabs.developers.google.com/adk-code-reviewer-assistant/instructions?hl=en#:~:text=After%203%20complete%20iterations%2C%20loop%20exits%20regardless%20of%20escalate)
+
+> After 3 complete iterations, loop exits regardless of escalate
+
+### E09 Academic study code repair iteration limit
+
+**Source:** [Helping LLMs improve code generation using feedback from testing and static analysis](https://link.springer.com/article/10.1007/s44163-026-01009-5) — Greta Dolcetti, Vincenzo Arceri, Eleonora Iotti, Sergio Maffeis, Agostino Cortesi and Enea Zaffanella, *Discover Artificial Intelligence*, March 5, 2026 (research article).
+
+**Original passage:** [Section 5.2 — Safety](https://link.springer.com/article/10.1007/s44163-026-01009-5#:~:text=the%20regeneration%20phase%20for%20fixing%20the%20vulnerabilities%20is%20iterative%20and%20can%20be%20repeated%20for%20a%20maximum%20of%206%20iterations)
+
+> the regeneration phase for fixing the vulnerabilities is iterative and can be repeated for a maximum of 6 iterations
 
 These sources motivate further investigation of classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
 
