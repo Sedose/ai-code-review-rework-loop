@@ -27,7 +27,7 @@ Suppose we already have two independently automated capabilities:
 
 These agents may be implemented in-house, integrated into an agentic software delivery platform, or delegated to external services. The particular model, framework or provider is not central to the problem.
 
-The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit or a review that produces no findings.
+The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([example from Anthropic](#91-how-the-claude-code-team-does-code-review)) or a review that produces no findings.
 
 ```mermaid
 flowchart TD
@@ -180,6 +180,11 @@ These are first-party engineering reports, not peer-reviewed studies. Their obse
 Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026. [Original article](https://claude.dev/blog/solving-code-review-at-anthropic/).
 
 - In *How we make the reviewer better*, the authors report a CLI pull request that underwent more than 50 review–fix rounds before its author intervened. Approximately 59% of the flagged code had existed at the first review. Their convergence measures include asking the author to reconsider after three rounds, narrowing subsequent reviews to the diff and suppressing duplicate findings.
+
+  > A round cap. After three rounds, the reviewer asks the author to step back and reconsider the approach.
+
+  — [How we make the reviewer better](https://claude.dev/blog/solving-code-review-at-anthropic/#:~:text=A%20round%20cap.%20After%20three%20rounds%2C%20the%20reviewer%20asks%20the%20author%20to%20step%20back%20and%20reconsider%20the%20approach.). This is a threshold for author reconsideration, not evidence of a mandatory hard stop or a configurable parameter.
+
 - In *Layer by layer*, they describe independent agents voting on finding validity, distinguishing pre-existing issues and requiring findings to be addressed or closed with a reason. Human approval requirements vary by risk.
 - In *Where humans stay in the loop*, they retain human responsibility for scope, direction and high-risk decisions.
 
