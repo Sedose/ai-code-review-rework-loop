@@ -20,14 +20,14 @@ This document is a working technical investigation, not a finished article or a 
 
 ## 1. Problem statement
 
-Suppose we already have two independently automated capabilities:
+Suppose we already have two AI agents:
 
-- A code review agent that examines a pull request, identifies potential issues and publishes findings as pull request comments.
-- A pull request rework agent that receives findings, implements changes and pushes commits.
+- A code review agent that reviews a pull request, finds potential issues and reports them as pull request comments.
+- A pull request rework agent that receives findings, makes changes to the code and pushes commits.
 
-These agents may be implemented in-house, integrated into an agentic software delivery platform, or delegated to external services. The particular model, framework or provider is not central to the problem.
+It does not matter which AI models, frameworks or services we use to build these agents.
 
-The proposed next step is to connect these agents into a fully automatic loop: the reviewer publishes findings, the rework agent fixes them, and the reviewer examines the resulting code again. The process repeats until an exit condition is met, such as a configured iteration limit ([E01 — Anthropic](#e01-review-iteration-cap), [E08 — Google ADK](#e08-google-adk-fix-loop-iteration-limit), [E09 — academic study](#e09-academic-study-code-repair-iteration-limit)) or a review that produces no findings.
+Now suppose we connect the two agents so that they work together automatically. The review agent reports findings, the rework agent fixes them, and the review agent reviews the updated code again. The loop continues until it meets a stopping condition, such as reaching a configured iteration limit ([E01 — Anthropic](#e01-review-iteration-cap), [E08 — Google ADK](#e08-google-adk-fix-loop-iteration-limit), [E09 — academic study](#e09-academic-study-code-repair-iteration-limit)) or completing a review with no findings.
 
 ```mermaid
 flowchart TD
@@ -39,25 +39,25 @@ flowchart TD
     Rework -->|Push commits| PR
 ```
 
-The question is not whether code review or rework can be automated independently. Both are useful capabilities. The question is what problems emerge when their outputs and inputs are connected directly, without human classification of findings.
+Both agents are useful on their own. The question is: what problems can arise when we pass findings directly from the review agent to the rework agent without first asking a human to classify them?
 
 ## 2. Classification of code review findings
 
-Based on practical observations of AI-assisted code review, a finding can be classified into one of three categories:
+Based on practical experience with AI-assisted code review, we can classify findings into three categories:
 
 | Classification | Meaning | Action |
 | --- | --- | --- |
-| True positive — fix now | A real issue that belongs within the scope of the current work item. | Fix in the current pull request. |
-| True positive — fix later | A real issue whose resolution belongs outside the current work item. A separate ticket may already exist or need to be created. | Defer to a separate work item. |
-| False positive — do not fix | The reported issue is not valid in the relevant context, for example because the assumed scenario cannot occur. | Dismiss the finding. |
+| True positive — fix now | The issue is real and should be fixed as part of the current work item. | Fix it in the current pull request. |
+| True positive — fix later | The issue is real, but fixing it is outside the scope of the current work item. | Address it in a separate work item. Use an existing ticket or create a new one if needed. |
+| False positive — do not fix | The reported issue is not real in this context. For example, the scenario described by the reviewer cannot occur. | Dismiss the finding. |
 
-A model may produce a false positive because the context it used was incomplete, stale, irrelevant or incorrectly interpreted. Even a valid finding does not necessarily authorize a change within the current pull request.
+An AI reviewer can report a false positive because it has incomplete, outdated or irrelevant information, or because it misunderstands the information it has. Even when the reported issue is real, it does not necessarily need to be fixed in the current pull request.
 
-When an AI code review agent reports a finding, it identifies a potential issue. We still need to determine whether the issue is real and, if so, whether it should be fixed in the current pull request.
+When an AI code review agent reports a finding, it is reporting a potential issue. We need to determine whether the issue is real and, if it is, whether we should fix it now or later.
 
 **A finding is not a command. It requires classification before action.**
 
-If there is not enough information to classify a finding, it remains unclassified while more evidence is collected or a decision is requested from the appropriate person.
+Sometimes we do not have enough information to make that decision. In that case, we collect more evidence or ask someone who can help us make the decision. Until then, the finding remains unclassified. This is a temporary state, not a fourth classification.
 
 ## 3. The developer workflow today
 
