@@ -16,6 +16,7 @@ This document is a working technical investigation, not a finished article or a 
 6. [What changes in a fully automatic loop?](#6-what-changes-in-a-fully-automatic-loop)
 7. [Open investigation branches](#7-open-investigation-branches)
 8. [Working thesis](#8-working-thesis)
+9. [External evidence and references](#9-external-evidence-and-references)
 
 ## 1. Problem statement
 
@@ -170,6 +171,33 @@ We can automate review and the implementation of approved fixes without necessar
 
 Whether classification can be delegated, whether orchestration should be automated, and whether the resulting loop delivers measurable incremental value remain open questions.
 
+## 9. External evidence and references
+
+These are first-party engineering reports, not peer-reviewed studies. Their observations are relevant to the seed reasoning but do not independently establish that a particular workflow is suitable for every team.
+
+### 9.1. How the Claude Code team does code review
+
+Addy Osmani, Morgan Westlee Lunt and Qing Wang — October 15, 2026. [Original article](https://claude.dev/blog/solving-code-review-at-anthropic/).
+
+- In *How we make the reviewer better*, the authors report a CLI pull request that underwent more than 50 review–fix rounds before its author intervened. Approximately 59% of the flagged code had existed at the first review. Their convergence measures include asking the author to reconsider after three rounds, narrowing subsequent reviews to the diff and suppressing duplicate findings.
+- In *Layer by layer*, they describe independent agents voting on finding validity, distinguishing pre-existing issues and requiring findings to be addressed or closed with a reason. Human approval requirements vary by risk.
+- In *Where humans stay in the loop*, they retain human responsibility for scope, direction and high-risk decisions.
+
+**Relevance:** This provides a practical example of convergence problems and differentiated human oversight. It also challenges the assumption that every finding necessarily requires manual classification: some low-risk changes can proceed under automated controls. Their risk and severity labels are not equivalent to our three dispositions.
+
+### 9.2. How the Claude Code team thinks about verification
+
+Addy Osmani — November 16, 2026. [Original article](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/).
+
+- The author emphasizes exercising the actual application and using end-to-end, property-based and differential testing to gather evidence.
+- Under *Failing tests require human attention*, persistent check failures after three rounds trigger human intervention.
+- Verification rules are protected from the proposed changes; evaluations distinguish raw findings, verified findings and final review results.
+- Under *Test your checks on what actually matters*, the article distinguishes whether a finding is valid from how important addressing it is.
+
+**Relevance:** Runtime evidence and independent checks can help a classification agent, but verifying a defect does not necessarily determine whether fixing it belongs in the current work item. Test-repair loops and review–rework loops must also be evaluated separately.
+
+These sources motivate further investigation of Sections 4, 6 and 7, especially classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
+
 ---
 
-Phase 1 consolidates the original reasoning. Subsequent phases will investigate evidence and counterarguments, revise the thesis where warranted, and prepare a publication. No external research or private project examples are included in this draft.
+Phase 1 consolidates the original reasoning. Subsequent phases will investigate evidence and counterarguments, revise the thesis where warranted, and prepare a publication. The original seed reasoning contains no external research or private project examples; Section 9 records external engineering evidence separately.
