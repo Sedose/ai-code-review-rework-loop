@@ -46,7 +46,7 @@ Both agents are useful on their own. The question is: what problems can arise wh
 
 The first three classifications we identified (fix now, fix later and false positive) come from practical experience with AI-assisted code review. We added a fourth (will not fix) after looking at how [GitHub Code Scanning](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/triage-alerts-in-pull-requests) handles real issues that do not need to be fixed.
 
-We can classify findings into four categories:
+For this investigation, we use four categories to decide what to do about a reported issue:
 
 | Classification | Meaning | Action |
 | --- | --- | --- |
@@ -62,6 +62,10 @@ When an AI code review agent reports a finding, it is reporting a potential issu
 **A finding is not a command. It requires classification before action.**
 
 Sometimes we do not have enough information to make that decision. In that case, we collect more evidence or ask someone who can help us make the decision. Until then, the finding remains unclassified. This is a temporary state, not an additional classification.
+
+Other tools and studies distinguish between valid issues deferred for later and false positives ([E10 — SonarQube](#e10-sonarqube-deferred-fixes)). They also describe duplicate findings, issues outside the scope of the current change, intentional design decisions, accepted trade-offs and issues that have already been fixed ([E11 — CodeRabbit study](#e11-coderabbit-developer-feedback), [E12 — multi-agent study](#e12-developer-responses-across-ai-review-agents)). Findings can also be grouped by severity or type ([E13 — Qodo](#e13-qodo-finding-attributes)), and reviewers can distinguish optional suggestions from actionable issues ([E14 — Google](#e14-google-optional-review-suggestions), [E15 — OpenAI](#e15-openai-actionable-review-findings)).
+
+These distinctions are useful, but we are not trying to classify every review comment or cover the entire lifecycle of a finding. For example, a duplicate finding may describe a real issue but does not require a separate fix. An optional improvement may not be a defect at all. Our four categories focus on the decision about whether to fix a reported issue. We leave the more detailed classifications for future investigation.
 
 ## 3. The developer workflow today
 
@@ -274,6 +278,54 @@ Each evidence block has a stable identifier, a source link and a verbatim excerp
 **Original passage:** [Section 5.2 — Safety](https://link.springer.com/article/10.1007/s44163-026-01009-5#:~:text=the%20regeneration%20phase%20for%20fixing%20the%20vulnerabilities%20is%20iterative%20and%20can%20be%20repeated%20for%20a%20maximum%20of%206%20iterations)
 
 > the regeneration phase for fixing the vulnerabilities is iterative and can be repeated for a maximum of 6 iterations
+
+### E10 SonarQube deferred fixes
+
+**Source:** [SonarQube Server 2026.1 — Introduction to issues](https://docs.sonarsource.com/sonarqube-server/2026.1/user-guide/issues/introduction) — Sonar documentation.
+
+**Original passage:** [Issue status](https://docs.sonarsource.com/sonarqube-server/2026.1/user-guide/issues/introduction#:~:text=You%20can%20accept%20an%20issue%20to%20fix%20it%20later)
+
+> You can accept an issue to fix it later
+
+### E11 CodeRabbit developer feedback
+
+**Source:** [Is Agentic Code Review Helpful? Mining Developers' Feedback to CodeRabbit Reviews in the Wild](https://arxiv.org/abs/2607.03316) — Hong Yi Lin, Mingzhao Liang, Patanamon Thongtanunam and Kla Tantithamthavorn — July 3, 2026 (arXiv preprint).
+
+**Original passage:** [Abstract — rejection reasons](https://arxiv.org/abs/2607.03316#:~:text=false%20positives%2C%20redundant%2C%20or%20out%20of%20scope%2C%20as%20well%20as%20misalignment%20with%20developer%20intent%20and%20coding%20practices)
+
+> false positives, redundant, or out of scope, as well as misalignment with developer intent and coding practices
+
+### E12 Developer responses across AI review agents
+
+**Source:** [“Go Home Copilot, You're Drunk”: Understanding Developer Responses to Agent-Generated Code Review Comments](https://arxiv.org/abs/2607.21997) — Shamse Tasnim Cynthia, Ratnadira Widyasari, Banani Roy, Ting Zhang and David Lo — July 24, 2026 (arXiv preprint).
+
+**Original passage:** [Abstract — discussion patterns](https://arxiv.org/abs/2607.21997#:~:text=ten%20discussion%20patterns%20explaining%20why%20comments%20remain%20unresolved)
+
+> ten discussion patterns explaining why comments remain unresolved
+
+### E13 Qodo finding attributes
+
+**Source:** [Tune what your reviewers see first: Qodo Advanced Configurations](https://www.qodo.ai/blog/tune-what-your-reviewers-see-first-qodo-advanced-configurations/) — Qodo (product documentation article).
+
+**Original passage:** [What you can configure](https://www.qodo.ai/blog/tune-what-your-reviewers-see-first-qodo-advanced-configurations/#:~:text=severity%2C%20the%20type%20of%20issue%2C%20its%20category%2C%20or%20how%20relevant%20it%20is%20to%20this%20particular%20change)
+
+> severity, the type of issue, its category, or how relevant it is to this particular change
+
+### E14 Google optional review suggestions
+
+**Source:** [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for) — Google Engineering Practices.
+
+**Original passage:** [Style](https://google.github.io/eng-practices/review/reviewer/looking-for#:~:text=a%20nitpick%20that%20you%20think%20would%20improve%20the%20code%20but%20isn%E2%80%99t%20mandatory)
+
+> a nitpick that you think would improve the code but isn’t mandatory
+
+### E15 OpenAI actionable review findings
+
+**Source:** [Build Code Review with the Codex SDK](https://developers.openai.com/cookbook/examples/codex/build_code_review_with_codex_sdk) — OpenAI Cookbook (technical tutorial).
+
+**Original passage:** [Code review prompt](https://developers.openai.com/cookbook/examples/codex/build_code_review_with_codex_sdk#:~:text=Flag%20only%20actionable%20issues%20introduced%20by%20the%20pull%20request.)
+
+> Flag only actionable issues introduced by the pull request.
 
 These sources motivate further investigation of classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
 
