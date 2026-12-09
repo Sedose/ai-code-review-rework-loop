@@ -17,6 +17,7 @@ This document is an ongoing investigation based on practical experience with AI-
 7. [Open investigation branches](#7-open-investigation-branches)
 8. [Working thesis](#8-working-thesis)
 9. [External evidence and references](#9-external-evidence-and-references)
+10. [Glossary](#10-glossary)
 
 ## 1. Problem statement
 
@@ -48,7 +49,7 @@ Based on practical experience with AI-assisted code review, we can classify find
 | Classification | Meaning | Action |
 | --- | --- | --- |
 | True positive — fix now | The issue is real and should be fixed as part of the current work item. | Fix it in the current pull request. |
-| True positive — fix later | The issue is real, but fixing it is outside the scope of the current work item. | Address it in a separate work item. Use an existing ticket or create a new one if needed. |
+| True positive — fix later | The issue is real, but fixing it is outside the scope of the current work item. | Address it in a separate work item. Use an existing work item or create a new one if needed. |
 | False positive — do not fix | The reported issue is not real in this context. For example, the scenario described by the reviewer cannot occur. | Dismiss the finding. |
 
 An AI reviewer can report a false positive because it has incomplete, outdated or irrelevant information, or because it misunderstands the information it has. Even when the reported issue is real, it does not necessarily need to be fixed in the current pull request.
@@ -78,7 +79,7 @@ The information available to a reviewer may include:
 - Source code and the changes introduced by the pull request.
 - Runtime evidence, execution traces, logs, API responses and test results.
 - API specifications and internal or external documentation.
-- Work item descriptions, acceptance criteria and related tickets.
+- Work item descriptions, acceptance criteria and related work items.
 - Business requirements and previous engineering decisions.
 
 Documentation can be stale. For example, a third-party API may behave differently in practice from what its documentation describes. Runtime observations can expose such discrepancies, although they do not by themselves prove that all execution paths behave identically or that the observed behavior is intended.
@@ -272,6 +273,14 @@ Each evidence block has a stable identifier, a source link and a verbatim excerp
 > the regeneration phase for fixing the vulnerabilities is iterative and can be repeated for a maximum of 6 iterations
 
 These sources motivate further investigation of classification, convergence, escalation and the measurable value of automation. They do not settle the working thesis.
+
+## 10. Glossary
+
+### Work item
+
+A work item is a piece of work that needs to be completed. It describes what needs to be done and includes acceptance criteria that define when the work is considered complete. It may be tracked as a Jira ticket, a GitHub issue or an equivalent entry in another issue tracker.
+
+Throughout this document, we use the term **work item**.
 
 ---
 
