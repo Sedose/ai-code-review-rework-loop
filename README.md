@@ -44,7 +44,9 @@ Both agents are useful on their own. The question is: what problems can arise wh
 
 ## 2. Classification of code review findings
 
-Based on practical experience with AI-assisted code review and further investigation, we can classify findings into four categories:
+The first three classifications we identified (fix now, fix later and false positive) come from practical experience with AI-assisted code review. We added a fourth (will not fix) after looking at how [GitHub Code Scanning](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/triage-alerts-in-pull-requests) handles real issues that do not need to be fixed.
+
+We can classify findings into four categories:
 
 | Classification | Meaning | Action |
 | --- | --- | --- |
