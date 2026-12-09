@@ -4,7 +4,11 @@ Why a fully automatic AI code review and pull request rework loop might be the w
 
 **Phase 1 — Seed reasoning and open questions**
 
-This document is an ongoing investigation based on practical experience with AI-assisted software development. It explores what happens when we connect an AI code review agent and a pull request rework agent into a fully automatic review–rework loop.
+This document is an ongoing investigation based on my practical experience with AI-assisted software development. It explores what happens when we connect an AI code review agent and a pull request rework agent into a fully automatic review–rework loop.
+
+My own observations and reasoning are the starting point. I use AI to help develop these ideas and look for external evidence in engineering publications, official documentation from companies such as Anthropic, Google and OpenAI, and academic studies. These sources help us support, question and refine the initial reasoning.
+
+For now, the investigation follows my perspective rather than attempting to cover every possible perspective on AI-assisted code review. The classifications and conclusions are subject to revision as we find new evidence.
 
 ## Table of contents
 
