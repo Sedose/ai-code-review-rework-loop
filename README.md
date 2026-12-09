@@ -44,21 +44,22 @@ Both agents are useful on their own. The question is: what problems can arise wh
 
 ## 2. Classification of code review findings
 
-Based on practical experience with AI-assisted code review, we can classify findings into three categories:
+Based on practical experience with AI-assisted code review and further investigation, we can classify findings into four categories:
 
 | Classification | Meaning | Action |
 | --- | --- | --- |
 | True positive — fix now | The issue is real and should be fixed as part of the current work item. | Fix it in the current pull request. |
 | True positive — fix later | The issue is real, but fixing it is outside the scope of the current work item. | Address it in a separate work item. Use an existing work item or create a new one if needed. |
+| True positive — will not fix | The issue is real, but we decide not to fix it. For example, the affected component is scheduled to be removed. | Accept the issue without planning a fix. |
 | False positive — do not fix | The reported issue is not real in this context. For example, the scenario described by the reviewer cannot occur. | Dismiss the finding. |
 
 An AI reviewer can report a false positive because it has incomplete, outdated or irrelevant information, or because it misunderstands the information it has. Even when the reported issue is real, it does not necessarily need to be fixed in the current pull request.
 
-When an AI code review agent reports a finding, it is reporting a potential issue. We need to determine whether the issue is real and, if it is, whether we should fix it now or later.
+When an AI code review agent reports a finding, it is reporting a potential issue. We need to determine whether the issue is real and, if it is, whether we should fix it now, fix it later or leave it unfixed.
 
 **A finding is not a command. It requires classification before action.**
 
-Sometimes we do not have enough information to make that decision. In that case, we collect more evidence or ask someone who can help us make the decision. Until then, the finding remains unclassified. This is a temporary state, not a fourth classification.
+Sometimes we do not have enough information to make that decision. In that case, we collect more evidence or ask someone who can help us make the decision. Until then, the finding remains unclassified. This is a temporary state, not an additional classification.
 
 ## 3. The developer workflow today
 
@@ -99,7 +100,7 @@ The existing workflow is already partially automated:
 1. The code review agent examines the current pull request and publishes findings.
 2. The developer investigates and classifies those findings using the available evidence, business context and scope.
 3. Unclear findings are escalated to the appropriate people.
-4. Only findings classified as fix now are passed to the rework agent. Deferred findings and false positives do not trigger changes in the current pull request.
+4. Only findings classified as fix now are passed to the rework agent. Findings classified as fix later, will not fix or false positive do not trigger changes in the current pull request.
 5. The rework agent implements approved changes and updates the source code.
 6. The updated code can be reviewed again, with the new findings undergoing the same classification process.
 
@@ -120,7 +121,7 @@ In the proposed fully automatic workflow:
 
 If there is no reliable classification and authorization step between review and rework, an unclassified finding becomes an action.
 
-A false positive can trigger an unnecessary or incorrect change. A true positive that belongs to a separate work item can expand the scope of the current pull request. Changes based on an incorrect interpretation of intended behavior can introduce business functionality regressions. Repeated iterations may compound unnecessary changes and generate additional review work.
+A false positive can trigger an unnecessary or incorrect change. A true positive that belongs to a separate work item can expand the scope of the current pull request. The rework agent may also fix a real issue that we have deliberately decided not to fix. Changes based on an incorrect interpretation of intended behavior can introduce business functionality regressions. Repeated iterations may compound unnecessary changes and generate additional review work.
 
 A more capable model, richer context and additional runtime evidence may help, but the concern is not limited to model accuracy. A valid finding and a justified change within the current scope are different things.
 
@@ -146,7 +147,7 @@ Distinguish evidence retrieval from the authority to resolve ambiguity or make a
 
 The human's role as orchestrator is not necessarily inseparable from the role of classifier.
 
-Could an automated orchestrator manage review and rework iterations, present findings for human decisions, forward only approved findings, track deferred or dismissed findings and pause when escalation is required?
+Could an automated orchestrator manage review and rework iterations, present findings for human decisions, forward only approved findings, track deferred findings, accepted issues and false positives and pause when escalation is required?
 
 Should orchestration be automated, and under what conditions? This is distinct from whether classification itself can be automated.
 
@@ -194,7 +195,7 @@ Each evidence block has a stable identifier, a source link and a verbatim excerp
 
 **Context:** Independent agents verify reported defects before publication. The system identifies issues that predate the PR and requires each posted finding to be fixed or closed with an explanation.
 
-**Relevance to our investigation:** Sections 2 and 7.1: an existing implementation of automated validity screening. It does not establish that a verified defect belongs in the current work item; the article's severity labels are not equivalent to our three dispositions.
+**Relevance to our investigation:** Sections 2 and 7.1: an existing implementation of automated validity screening. It does not establish that a verified defect belongs in the current work item; the article's severity labels are not equivalent to our four classifications.
 
 ### E03 Human authority and risk
 
@@ -254,7 +255,7 @@ Each evidence block has a stable identifier, a source link and a verbatim excerp
 
 **Context:** The author distinguishes whether an issue is valid from the priority of addressing it, and describes the separate treatment of pre-existing defects.
 
-**Relevance to our investigation:** Sections 2 and 7.1: directly relevant to the distinction between a genuine finding and a justified action. Importance and work-item scope are related but different; this is not a validation of our exact three-way classification.
+**Relevance to our investigation:** Sections 2 and 7.1: directly relevant to the distinction between a genuine finding and a justified action. Importance and work-item scope are related but different; this is not a validation of our exact four-way classification.
 
 ### E08 Google ADK fix loop iteration limit
 
